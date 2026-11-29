@@ -6,7 +6,7 @@ Version 0.4.6 includes a Linux x64 launcher, per-user CyInstaller installation a
 
 ## Install
 
-Run the offline `.run` setup as your normal desktop user. **User** is the default scope, under `~/.local/opt/CyAnnota-CyInstaller`; its installation and updates do not need administrator privileges. User launchers, associations and profiles stay in that user's directories. A deliberately selected machine-wide installation still needs permission to write its system destination. An older `/opt` installation is not silently moved or removed: save your projects and install the user edition separately if migrating from it.
+Run the offline `.run` setup as your normal desktop user. **User** is the default scope, under `~/.local/opt/CyAnnota`; its installation and updates do not need administrator privileges. User launchers, associations and profiles stay in that user's directories. A deliberately selected machine-wide installation still needs permission to write its system destination. You can choose another writable folder. Existing installations are not moved by this default change; keep using their local updater, or follow the [controlled uninstall/reinstall procedure](../Documentation/Documentation.html#/en/installation/installation-folder) with an external data backup and the same scope. Do not rename installed folders or invent receipts.
 
 The package never configures a root-owned/setuid Chromium helper, changes a sysctl, installs an AppArmor policy or installs system packages. It includes Node.js 24.22.3 LTS for the local browser host. A desktop browser already installed by the user or distribution is required for browser mode.
 

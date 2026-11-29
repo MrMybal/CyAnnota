@@ -13,7 +13,7 @@ CyAnnota remains in **beta**. This version brings Windows/Linux installation, au
 - Linux keeps sandboxing and opens the editor in the installed browser when Electron is blocked.
 - Help/F1 in image, video and 3D editors; complete English and French editions.
 
-From an older NSIS installation, save a .cyannota project and run the new setup in a separate empty directory. The new portable is a ZIP to extract, with its data in UserData.
+The corrected setup proposes CyAnnota as the folder name and retains custom destination selection. Existing installations stay in their registered folder. Before replacing a legacy NSIS installation in an occupied target, back up the project/profile, use its registered uninstaller and confirm that target is available. Follow the [controlled reinstall procedure](Documentation/Documentation.html#/en/installation/installation-folder) when changing folders. The portable is a ZIP to extract, with its data in UserData.
 
 ## Online edition and current source
 

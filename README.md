@@ -84,8 +84,10 @@ No installation is required. Exports use browser downloads. Video processing and
 ### Use the Windows application
 
 1. Download the [0.4.6 installer](https://github.com/MrMybal/CyAnnota/releases/download/v0.4.6/CyAnnota-0.4.6-win-x64-setup.exe) or the [0.4.6 portable ZIP](https://github.com/MrMybal/CyAnnota/releases/download/v0.4.6/CyAnnota-0.4.6-win-x64-portable.zip).
-2. Run the installer and launch CyAnnota, or extract the portable ZIP and run CyAnnota.exe.
+2. Run the installer and choose the proposed CyAnnota folder or another writable location, then launch CyAnnota. For the portable edition, extract the ZIP and run CyAnnota.exe.
 3. Open your media or an existing `.cyannota` project. The installer registers the project file association.
+
+Existing installed copies keep their current folder. To move one, follow the [backup and controlled reinstall procedure](Documentation/Documentation.html#/en/installation/installation-folder); do not rename its directory.
 
 Desktop packages target **Windows x64 and Linux x64**. Node.js is needed to build from source, not to use these executables. [Release assets and SHA-256 checksums](https://github.com/MrMybal/CyAnnota/releases/tag/v0.4.6) accompany the downloads.
 

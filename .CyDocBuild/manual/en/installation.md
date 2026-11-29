@@ -5,7 +5,7 @@ description: Understand browser, Windows and local Linux editions.
 section: Manual
 order: 80
 parent: overview
-revision: 4
+revision: 5
 previous: integration
 next: troubleshooting
 ---
@@ -20,11 +20,11 @@ The hosted app needs its resources to load. This is separate from the exported m
 
 Use the [published Windows releases](https://github.com/MrMybal/CyAnnota/releases). Version 0.4.6 provides the CyInstaller setup and autonomous portable ZIP. Node.js is a build requirement, not a requirement for running a packaged app.
 
-The 0.4.6 managed installer uses CyInstaller for update checks, installation and rollback. For migration from a legacy installed NSIS copy, first save your work and back up the application profile. Install into the distinct empty location offered by the new setup, and check recovery before removing the old copy. Avoid running both copies against the same profile.
+The 0.4.6 managed installer uses CyInstaller for update checks, installation and rollback. For migration from a legacy installed NSIS copy, first save your work and back up the application profile. The default user folder is %LOCALAPPDATA%/Programs/CyAnnota; machine scope uses %ProgramFiles%/CyAnnota. You can select another folder if you have permission to write there. If the intended folder contains a legacy installation, back up your projects and profile outside the program folder, close CyAnnota, use that installation’s registered uninstaller, and confirm the destination is available before running the new setup. Avoid running both copies against the same profile.
 
 ## Linux edition {#linux}
 
-The local Linux x64 build installs for your user by default, without administrator rights. Its default destination is ~/.local/opt/CyAnnota-CyInstaller. Run the setup as your normal user. A machine-wide destination is optional and requires permission to modify that destination. Existing /opt installations are not silently moved.
+The local Linux x64 build installs for your user by default, without administrator rights. Its default destination is ~/.local/opt/CyAnnota. Run the setup as your normal user. A machine-wide destination is optional and requires permission to modify that destination. Existing /opt installations are not silently moved.
 
 The launcher uses Electron with its namespace sandbox when your Linux configuration permits it. If Linux blocks that route or native desktop libraries are missing, CyAnnota opens its local editor in your installed default browser. The browser keeps its own sandbox. This fallback needs no special Chromium permissions, sudo command or security-policy change. Media and processing stay on the computer; the local host is reachable only through its loopback session address.
 
@@ -43,6 +43,14 @@ Settings, work checkpoints, cache and logs stay inside UserData in that folder. 
 For an older portable executable, first save an editable .cyannota project. Extract the new ZIP separately and open that project there. Your older profile is not imported or deleted automatically. If the managed portable archive is damaged, restore a trusted archive separately and explicitly transfer UserData. Keep an independent project backup.
 
 The Linux portable ZIP is also supported through its rootless launcher, as described above.
+
+## Existing installations and changing folders {#installation-folder}
+
+Correcting the default folder does not move an existing installation. A managed copy already installed in an older suffixed folder can remain there and receive updates through its own engine. Do not rename its folder or edit its receipt or registry entries.
+
+To move an installed copy, first save an editable .cyannota project, close the app and back up its configuration/data outside both program folders. Use that copy’s registered uninstaller without requesting deletion of configuration or data (for the local CyInstaller CLI, use uninstall without --clean). Then install the corrected package with the same user/machine scope in the desired empty folder. Reopen CyAnnota, check your settings and saved project, and keep the backup until recovery is confirmed. If uninstall reports an error or the destination still contains unidentified files, stop and resolve that situation; do not add a suffix to bypass it.
+
+The setup keeps a writable custom-folder choice; selecting machine scope does not force Program Files. A native .deb has a package-managed system location and is not relocated manually; use the .run installer for a custom location. Moving a complete portable folder remains a separate supported workflow.
 
 ## Updates and ongoing work {#updates}
 

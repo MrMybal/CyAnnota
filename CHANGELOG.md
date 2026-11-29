@@ -16,6 +16,7 @@
 - Managed installations preserve the existing Electron profile and use a separate installation directory for migration.
 
 ### Fixed
+- Default installation folders use CyAnnota, with custom locations available and existing installations left in place.
 - Debian installations recognize the package receipt and retain each user’s XDG profile.
 - Reloading the local Linux editor remains responsive while an update check is pending.
 - Online setups follow the same update channel as the application.

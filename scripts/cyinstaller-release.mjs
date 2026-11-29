@@ -20,6 +20,11 @@ if (!cli || !path.isAbsolute(cli)) throw new Error('Provide the absolute path of
 const manifestFile = path.join(root, '.cyinstaller/cyinstaller.json');
 const manifest = JSON.parse(await fs.readFile(manifestFile, 'utf8'));
 if (manifest.signing?.mode !== 'github' || manifest.signing.publisher_key || manifest.signing.root_key) throw new Error('This distribution explicitly requires signing.mode=github without signing keys.');
+if (manifest.app.name !== 'CyAnnota' || manifest.install.allow_custom_dir !== true) throw new Error('Keep the CyAnnota product name and the custom installation folder choice.');
+for (const value of Object.values(manifest.install.default_dir || {})) {
+  const leaf = value.replaceAll('\\', '/').replace(/\/+$/, '').split('/').at(-1);
+  if (!['CyAnnota', '{app.name}'].includes(leaf)) throw new Error('The default installation folder must use the real application name.');
+}
 const asar = require('@electron/asar');
 async function validateApp(folder) {
   const built = JSON.parse(asar.extractFile(path.join(folder, 'resources/app.asar'), 'package.json').toString());

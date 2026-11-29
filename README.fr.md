@@ -48,7 +48,7 @@ La version 0.4.6 propose des installateurs Windows/Linux et des ZIP portables au
 
 [Les paquets de la release 0.4.6](https://github.com/MrMybal/CyAnnota/releases/tag/v0.4.6) incluent le moteur CyInstaller, le manuel bilingue hors ligne et les métadonnées de mise à jour. Voir [CHANGELOG.md](CHANGELOG.md).
 
-Commencez par le [tutoriel du premier paquet](Documentation/Documentation.html#/fr/quickstart), puis suivez les rubriques [image](Documentation/Documentation.html#/fr/images), [vidéo/GIF](Documentation/Documentation.html#/fr/videos), [3D](Documentation/Documentation.html#/fr/models), [sauvegarde/export](Documentation/Documentation.html#/fr/sharing) ou [dépannage](Documentation/Documentation.html#/fr/troubleshooting). Le manuel distingue les messages de l’espace, du média et des corrections, et explique les exports Humain et IA. Il décrit les sources actuelles ; les téléchargements 0.4.6 publiés gardent leur comportement existant.
+Commencez par le [tutoriel du premier paquet](Documentation/Documentation.html#/fr/quickstart), puis suivez les rubriques [image](Documentation/Documentation.html#/fr/images), [vidéo/GIF](Documentation/Documentation.html#/fr/videos), [3D](Documentation/Documentation.html#/fr/models), [sauvegarde/export](Documentation/Documentation.html#/fr/sharing) ou [dépannage](Documentation/Documentation.html#/fr/troubleshooting). Le manuel distingue les messages de l’espace, du média et des corrections, et explique les exports Humain et IA. Il décrit la version 0.4.6 et la procédure de changement de dossier avec conservation des données.
 
 Le [contrat d’intégration](integrations/README.md), le [guide d’installation Windows](docs/CYINSTALLER.md) et le [guide de compilation Linux](docs/LINUX.md) restent des références techniques. L’outillage documentaire et les consignes pour assistants sont séparés dans [.CyDocBuild/](.CyDocBuild/README.md) et [DocAI.md](Documentation/DocAI.md).
 
@@ -80,11 +80,13 @@ Aucune installation n’est nécessaire. Les exports utilisent les téléchargem
 
 ### Utiliser l’application Windows
 
-1. Téléchargez l’[installateur 0.4.6](https://github.com/MrMybal/CyAnnota/releases/download/v0.4.6/CyAnnota-0.4.6-win-x64-setup.exe) ou l’[exécutable portable 0.4.6](https://github.com/MrMybal/CyAnnota/releases/download/v0.4.6/CyAnnota-0.4.6-win-x64-portable.zip).
-2. Lancez l’installateur puis CyAnnota, ou exécutez directement la version portable.
+1. Téléchargez l’[installateur 0.4.6](https://github.com/MrMybal/CyAnnota/releases/download/v0.4.6/CyAnnota-0.4.6-win-x64-setup.exe) ou le [ZIP portable 0.4.6](https://github.com/MrMybal/CyAnnota/releases/download/v0.4.6/CyAnnota-0.4.6-win-x64-portable.zip).
+2. Lancez l’installateur et choisissez le dossier CyAnnota proposé ou un autre emplacement accessible en écriture, puis ouvrez CyAnnota. Pour le portable, extrayez le ZIP et lancez CyAnnota.exe.
 3. Ouvrez vos médias ou un projet `.cyannota` existant. L’installateur associe cette extension à l’application.
 
-Les versions de bureau publiées ciblent **Windows x64**. Node.js est nécessaire pour compiler les sources, pas pour utiliser ces exécutables. Les [fichiers de release et empreintes SHA-256](https://github.com/MrMybal/CyAnnota/releases/tag/v0.4.6) accompagnent les téléchargements.
+Les copies installées gardent leur dossier actuel. Pour en déplacer une, suivez la [procédure de sauvegarde et réinstallation contrôlée](Documentation/Documentation.html#/fr/installation/installation-folder) ; ne renommez pas son dossier.
+
+Les versions de bureau publiées ciblent **Windows x64 et Linux x64**. Node.js est nécessaire pour compiler les sources, pas pour utiliser ces exécutables. Les [fichiers de release et empreintes SHA-256](https://github.com/MrMybal/CyAnnota/releases/tag/v0.4.6) accompagnent les téléchargements.
 
 <a id="développement"></a>
 
