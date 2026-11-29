@@ -333,6 +333,9 @@ button:disabled { opacity: .38; cursor: not-allowed !important; }
 .brand-version { color: #6f6c66; font: 700 8px Consolas, monospace; letter-spacing: .03em; }
 .update-warning { display: inline-flex; align-items: center; gap: 4px; color: #ff9b72; font-size: 8px; font-weight: 800; text-decoration: none; }
 .update-warning:hover { color: #ffc0a8; text-decoration: underline; }
+.update-control { border: 0; padding: 0; background: transparent; color: #b5aca0; font-family: inherit; font-size: 8px; font-weight: 700; cursor: pointer; }
+.update-control:hover { color: #ffc0a8; text-decoration: underline; }
+.update-control:disabled { opacity: .55; cursor: default; }
 .update-warning span { color: #67d391; font-size: 7px; }
 .project-title {
   height: 34px;

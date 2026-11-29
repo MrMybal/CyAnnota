@@ -1,5 +1,7 @@
 # Intégrer CyAnnota
 
+Aide utilisateur : [manuel français](../Documentation/Documentation.html#/fr/integration) · [English manual](../Documentation/Documentation.html#/en/integration). Les méthodes et contrats techniques ci-dessous conservent leurs adresses.
+
 CyAnnota expose un contrat local unique pour CyCapture, CyTask, CyAIOrchestrator et les sites Web. L’éditeur peut être ouvert dans une fenêtre ou directement intégré dans une iframe. À la fin, le bouton **Envoyer** remet le résultat à l’application hôte ; **Fermer** quitte l’éditeur sans transmettre de résultat.
 
 Pour permettre à une IA visuelle de créer ou modifier directement des annotations spatiales et temporelles, consulter [`AI_AUTHORING.md`](AI_AUTHORING.md) et le schéma [`cyannota-ai.schema.json`](cyannota-ai.schema.json).

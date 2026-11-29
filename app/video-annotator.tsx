@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { AppLocale, DEFAULT_LOCALE, translate } from './i18n';
 import VersionStatus from './version-status';
+import DocumentationHelp from './documentation-help';
 
 type Point = { x: number; y: number };
 export type VideoAnnotationType = 'rect' | 'arrow' | 'note' | 'draw';
@@ -1776,6 +1777,7 @@ export default function VideoAnnotator({
           <input aria-label={t('Video project name', 'Nom du projet vidéo')} value={title} onChange={(event) => setTitle(event.target.value)} />
         </label>
         <div className="top-actions">
+          <DocumentationHelp locale={locale} page="videos" />
           <label className="language-picker" title={t('Interface and prompt language', 'Langue de l’interface et des prompts')}>
             <span>{locale.toUpperCase()}</span>
             <select value={locale} onChange={(event) => requestLocaleChange(event.target.value as AppLocale)} aria-label={t('Language', 'Langue')}>

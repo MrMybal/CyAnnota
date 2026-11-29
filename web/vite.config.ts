@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { copyFile, mkdir, readdir, writeFile } from 'node:fs/promises';
+import { cp, copyFile, mkdir, readdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/postcss';
@@ -26,6 +26,7 @@ export default defineConfig({
       name: 'cyannota-pages-assets',
       apply: 'build',
       async closeBundle() {
+        await cp(path.join(projectRoot, 'Documentation'), path.join(outputDirectory, 'Documentation'), { recursive: true });
         for (const name of ['cyannota-logo.png', 'favicon.svg', 'cyannota-integration.js', 'cyannota-ai.js']) {
           await copyFile(path.join(projectRoot, 'public', name), path.join(outputDirectory, name));
         }

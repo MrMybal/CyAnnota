@@ -3,6 +3,16 @@ export {};
 declare global {
   interface Window {
     cyAnnotaDesktop?: {
+      browserHost?: boolean;
+      readWorkspace?(): Promise<unknown>;
+      writeWorkspace?(value: unknown): Promise<void>;
+      requestClose?(): Promise<unknown>;
+      getUpdaterState(): Promise<CyAnnotaUpdaterState>;
+      checkForUpdates(): Promise<CyAnnotaUpdaterState>;
+      openUpdater(input?: { locale?: string }): Promise<{ opened: boolean }>;
+      rendererReady(): Promise<{ updatedFrom?: string; updater: CyAnnotaUpdaterState }>;
+      onUpdaterState(callback: (state: CyAnnotaUpdaterState) => void): () => void;
+      onPrepareClose(callback: () => Promise<void>): () => void;
       chooseSaveFile(input: {
         name: string;
       }): Promise<{
@@ -62,4 +72,16 @@ declare global {
       }>) => void): () => void;
     };
   }
+}
+
+declare global {
+  type CyAnnotaUpdaterState = {
+    mode: 'managed' | 'unmanaged' | 'development' | 'repair-required';
+    status: string;
+    busy: boolean;
+    error?: string;
+    currentVersion?: string;
+    latestVersion?: string;
+    result?: { code: number; status: string; offline?: boolean; cached?: boolean; mandatory?: boolean; severity?: string };
+  };
 }

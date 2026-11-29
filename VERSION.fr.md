@@ -1,29 +1,28 @@
-# CyAnnota 0.4.4 — Bêta
+# CyAnnota 0.4.6 — Bêta
 
-[English](VERSION.md) · [Français](VERSION.fr.md) · [README](README.fr.md) · [Release Windows](https://github.com/MrMybal/CyAnnota/releases/tag/v0.4.4)
+[English](VERSION.md) · [Français](VERSION.fr.md) · [README](README.fr.md) · [Release 0.4.6](https://github.com/MrMybal/CyAnnota/releases/tag/v0.4.6)
 
-CyAnnota reste en **bêta**, en cours de validation avant une version stable. L’application Windows publiée et l’édition en ligne affichent toutes deux la version **0.4.4**, mais l’édition en ligne est compilée depuis le dépôt et peut inclure des changements postérieurs à la release Windows.
+CyAnnota reste en **bêta**. Cette version rassemble les installations Windows/Linux, les ZIP portables autonomes, la reprise des espaces de travail et le manuel bilingue hors ligne.
 
-## Version Windows publiée
+<a id="version-windows-publiée"></a>
 
-La [release 0.4.4](https://github.com/MrMybal/CyAnnota/releases/tag/v0.4.4) fournit un installateur Windows x64, un exécutable portable et `SHA256SUMS.txt`.
+## Version publiée
 
-- Ajout de l’import et de la conversion locale des modèles vers GLB, avec peinture indicative sur le mesh et références caméra enregistrées.
-- Ajout des sessions de peinture contenant plusieurs traits et points de vue, avec validation, annulation et effacement.
-- Amélioration de la navigation 3D, des modes Texturé/Solide/Wireframe, de la visibilité, de la transparence et des couleurs par défaut selon l’action.
-- Enrichissement des intégrations embarquées : actions Envoyer/Fermer, résultats archive/directs, miniatures et fonctions de lecture des paquets.
-- Ajout des fonctions de création structurée par IA et de l’import à côté des médias existants dans les sessions d’espace de travail CyAI.
-- Ajout de l’export direct d’un ZIP dans le presse-papiers en complément de l’enregistrement classique.
+- Windows x64 : véritable installateur CyInstaller .exe et ZIP portable.
+- Linux x64 : installateur .run par utilisateur, paquet .deb et ZIP portable.
+- Mise à jour, confirmation de démarrage et retour arrière par le moteur local de chaque copie.
+- Mode GitHub : dépôt configuré, HTTPS et SHA-256 ; aucune signature cryptographique éditeur n’est annoncée.
+- Linux conserve son sandbox et ouvre l’éditeur dans le navigateur installé si Electron est bloqué.
+- Aide/F1 dans les éditeurs image, vidéo et 3D ; anglais et français complets.
+
+Depuis un ancien installateur NSIS, sauvegardez un projet .cyannota puis utilisez le nouveau setup dans un dossier vide distinct. Le nouveau portable est un ZIP à extraire, avec ses données dans UserData.
 
 ## Édition en ligne et sources actuelles
 
-L’[application en ligne](https://mrmybal.github.io/CyAnnota/) est hébergée sur GitHub Pages. La compilation statique séparée conserve les cibles Web locale et Windows. Le code correspondant est disponible dans [source.zip](https://mrmybal.github.io/CyAnnota/source.zip).
-
-Le [changement de déploiement Web](https://github.com/MrMybal/CyAnnota/commit/7b323ae9eb45a45df3b03f07b76db96e0c7cd057) corrige aussi la préparation de la destination par défaut pour Sauver et les exports classiques, et adapte les chemins des ressources à l’hébergement sous `/CyAnnota/`. Ces changements sont postérieurs aux binaires Windows 0.4.4 publiés ; ils ne constituent pas une nouvelle compilation Windows.
+L’[édition en ligne](https://mrmybal.github.io/CyAnnota/) et le [code correspondant](https://mrmybal.github.io/CyAnnota/source.zip) restent disponibles. Consultez la version affichée dans l’application : le site peut être déployé séparément des paquets de bureau.
 
 ## Limites connues
 
-- Les paquets natifs publiés ciblent Windows x64. Aucun paquet d’application macOS ou Linux n’accompagne la release 0.4.4.
 - Les opérations du presse-papiers Web dépendent des formats et permissions du navigateur. Le téléchargement du projet ou du ZIP reste la solution de repli si la copie d’archive est indisponible.
 - Le décodage vidéo dépend des codecs du fichier et du navigateur. La conversion locale peut prendre du temps et consommer beaucoup de mémoire ; aucune performance ni taille de fichier maximale fixe n’est garantie.
 - Les fichiers `.blend` ne sont pas convertis dans CyAnnota. Exportez-les d’abord en GLB depuis Blender.

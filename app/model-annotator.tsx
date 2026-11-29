@@ -10,6 +10,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { ChangeEvent, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { translate, type AppLocale } from './i18n';
 import VersionStatus from './version-status';
+import DocumentationHelp from './documentation-help';
 
 export type ModelAction = 'camera' | 'modify' | 'delete' | 'recolor' | 'separate';
 export type ModelPoint = [number, number, number];
@@ -497,7 +498,16 @@ export default function ModelAnnotator({
     scene.background = new THREE.Color('#0d0f10');
     const camera = new THREE.PerspectiveCamera(42, 1, 0.01, 1000);
     camera.position.set(4.8, 3.2, 5.8);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
+    } catch {
+      const frame = window.requestAnimationFrame(() => setNotice(t(
+        '3D rendering is unavailable (WebGL). Enable 3D acceleration or update your graphics driver.',
+        'Le rendu 3D est indisponible (WebGL). Activez l’accélération 3D ou mettez à jour votre pilote graphique.',
+      )));
+      return () => window.cancelAnimationFrame(frame);
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -803,6 +813,7 @@ export default function ModelAnnotator({
         <button className={'button ghost compact workspace-message-button' + (workspaceInstructions.trim() ? ' active' : '')} onClick={onEditWorkspaceMessage}>{t('Global message', 'Message global')}</button>
         <label className="model-title"><input value={project.title} aria-label={t('Model project name', 'Nom du projet 3D')} onChange={(event: ChangeEvent<HTMLInputElement>) => commit({ ...projectRef.current, title: event.target.value })} /></label>
         <div className="top-actions">
+          <DocumentationHelp locale={locale} page="models" />
           <label className="language-picker" title={t('Interface and prompt language', 'Langue de l’interface et des prompts')}><span>{locale.toUpperCase()}</span><select value={locale} onChange={(event) => onLocaleChange(event.target.value as AppLocale)}><option value="en">English</option><option value="fr">Français</option></select></label>
           {integration ? <span className="cytask-bridge-badge">{integration.providerLabel + (integration.readOnly ? ' · consultation' : ' · lié')}</span> : <>
             <button className="button ghost compact" onClick={onOpenWorkspace}>{t('Open', 'Ouvrir')}</button>

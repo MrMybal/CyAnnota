@@ -11,10 +11,21 @@ directories:
 
 files:
   - main.cjs
+  - cyinstaller.cjs
+  - portable-layout.cjs
+  - documentation.cjs
   - preload.cjs
   - dist/renderer/**/*
 
 extraResources:
+  - from: ../public/cyannota-logo.png
+    to: cyannota-logo.png
+  - from: ../Documentation
+    to: Documentation
+  - from: ../licenses/CyInstaller-MIT.txt
+    to: legal/CyInstaller-MIT.txt
+  - from: ../.cyinstaller/cyinstaller.json
+    to: legal/cyinstaller.json
   - from: ../LICENSE
     to: legal/LICENSE-CyAnnota.txt
   - from: ../THIRD_PARTY_NOTICES.md

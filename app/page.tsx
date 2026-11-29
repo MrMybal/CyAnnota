@@ -9,6 +9,7 @@ import {
   type AppLocale,
 } from './i18n';
 import VersionStatus from './version-status';
+import DocumentationHelp from './documentation-help';
 import VideoAnnotator, {
   buildVideoPrompt,
   createVideoDeliveryProject,
@@ -277,6 +278,17 @@ type ModelBoardTab = {
 };
 
 type BoardTab = ImageBoardTab | VideoBoardTab | ModelBoardTab;
+
+type DesktopWorkspaceCheckpoint = {
+  version: 1;
+  locale: AppLocale;
+  workspaceInstructions: string;
+  activeTabId: string;
+  tabs: BoardTab[];
+  exportPrompt: string;
+  exportAudience: ExportAudience;
+  exportContainer: ExportContainer;
+};
 
 function initialLayers(locale: AppLocale = DEFAULT_LOCALE): Layer[] {
   return [
@@ -768,6 +780,27 @@ async function readDraft() {
   return result;
 }
 
+async function desktopWorkspaceCheckpoint(value?: DesktopWorkspaceCheckpoint) {
+  const host = window.cyAnnotaDesktop;
+  if (host?.browserHost && host.readWorkspace && host.writeWorkspace) {
+    if (value) { await host.writeWorkspace(value); return undefined; }
+    return (await host.readWorkspace()) as DesktopWorkspaceCheckpoint | undefined;
+  }
+  const database = await openDraftDatabase();
+  try {
+    return await new Promise<DesktopWorkspaceCheckpoint | undefined>((resolve, reject) => {
+      const transaction = database.transaction('projects', value ? 'readwrite' : 'readonly');
+      const store = transaction.objectStore('projects');
+      const request = value ? store.put(value, 'desktop-workspace') : store.get('desktop-workspace');
+      let result: DesktopWorkspaceCheckpoint | undefined;
+      request.onsuccess = () => { if (!value) result = request.result as DesktopWorkspaceCheckpoint; };
+      transaction.oncomplete = () => resolve(result);
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error || new Error('Workspace transaction aborted.'));
+    });
+  } finally { database.close(); }
+}
+
 export default function Home() {
   const [locale, setLocale] = useState<AppLocale>(DEFAULT_LOCALE);
   const t = (english: string, french: string) => translate(locale, english, french);
@@ -833,6 +866,70 @@ export default function Home() {
   const integrationBridgeRef = useRef<IntegrationBridge | null>(null);
   const encodedVideoCacheRef = useRef(new Map<string, { signature: string; blob: Blob }>());
   const localeReadyRef = useRef(false);
+  const prepareDesktopCloseRef = useRef<() => Promise<void>>(async () => {});
+  const desktopRecoveryReadyRef = useRef(false);
+
+  prepareDesktopCloseRef.current = async () => {
+    if (!desktopRecoveryReadyRef.current) throw new Error(t('Wait for workspace recovery to finish before closing.', 'Attendez la fin de la récupération de l’espace de travail avant de fermer.'));
+    if (isExporting) throw new Error(t('Wait for the export to finish before closing.', 'Attendez la fin de l’export avant de fermer.'));
+    if (document.querySelector('.model-session-panel')) {
+      throw new Error(t('Finish or cancel the active paint annotation, then try again.', 'Terminez ou annulez l’annotation peinte en cours, puis réessayez.'));
+    }
+    if (integrationBridgeRef.current) {
+      throw new Error(t('Send or close the integration session first.', 'Envoyez ou fermez d’abord la session d’intégration.'));
+    }
+    await desktopWorkspaceCheckpoint({ version: 1, locale, workspaceInstructions, activeTabId,
+      tabs: saveActiveTab(tabs), exportPrompt, exportAudience, exportContainer });
+  };
+
+  useEffect(() => {
+    const desktop = window.cyAnnotaDesktop;
+    if (!desktop?.onPrepareClose) return;
+    return desktop.onPrepareClose(() => prepareDesktopCloseRef.current());
+  }, []);
+
+  useEffect(() => {
+    const desktop = window.cyAnnotaDesktop;
+    if (!desktop?.rendererReady) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const recovered = await desktopWorkspaceCheckpoint();
+        if (cancelled) return;
+        if (recovered) {
+          if (recovered.version !== 1 || !Array.isArray(recovered.tabs) || !recovered.tabs.length ||
+              recovered.tabs.some((tab) => !['image', 'video', 'model'].includes(tab.kind) || !tab.project ||
+                !Array.isArray(tab.project.annotations) || (tab.kind === 'video' && !(tab.file instanceof Blob)) ||
+                (tab.kind === 'model' && (!(tab.sourceFile instanceof Blob) || !(tab.convertedFile instanceof Blob))))) {
+            throw new Error('The saved desktop workspace cannot be restored.');
+          }
+          const selectedTab = recovered.tabs.find((tab) => tab.id === recovered.activeTabId) || recovered.tabs[0];
+          setTabs(recovered.tabs);
+          setActiveTabId(selectedTab.id);
+          if (selectedTab.kind === 'image') applyProject(selectedTab.project);
+          setLocale(recovered.locale === 'fr' ? 'fr' : 'en');
+          setWorkspaceInstructions(recovered.workspaceInstructions || '');
+          setExportPrompt(recovered.exportPrompt || '');
+          setExportAudience(recovered.exportAudience === 'human' ? 'human' : 'ai');
+          setExportContainer(recovered.exportContainer === 'project' ? 'project' : 'zip');
+          setSaveStatus('Workspace restored / Espace de travail restauré');
+        }
+        // Confirm only after the IndexedDB recovery transaction and first UI commit.
+        await new Promise<void>((resolve) => window.requestAnimationFrame(() => window.requestAnimationFrame(() => resolve())));
+        if (!cancelled) {
+          desktopRecoveryReadyRef.current = true;
+          await desktop.rendererReady();
+        }
+      } catch (error) {
+        setSaveStatus('Workspace recovery failed / Récupération impossible');
+        await desktop.showErrorMessage({ title: 'CyAnnota', message: 'Unable to restore the previous workspace / Impossible de restaurer l’espace de travail précédent',
+          detail: error instanceof Error ? error.message : String(error) });
+      }
+    })();
+    return () => { cancelled = true; };
+    // Recovery is a startup-only operation; close preparation uses a fresh ref.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const activeTab = tabs.find((tab) => tab.id === activeTabId) || tabs[0];
   const hasExportableMedia = tabs.some(
@@ -4677,6 +4774,7 @@ export default function Home() {
           {t('Global message', 'Message global')}
         </button>
         <div className="top-actions">
+          <DocumentationHelp locale={locale} page={imageSource ? 'images' : 'overview'} />
           <label className="language-picker" title={t('Interface and prompt language', 'Langue de l’interface et des prompts')}>
             <span>{locale.toUpperCase()}</span>
             <select value={locale} onChange={(event) => changeLocale(event.target.value as AppLocale)} aria-label={t('Language', 'Langue')}>

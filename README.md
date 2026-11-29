@@ -2,6 +2,7 @@
   <tr>
     <td width="300" align="left" valign="top">
       <a href="https://mrmybal.github.io/CyAnnota/">Open in your browser</a><br>
+      <a href="Documentation/Documentation.html#/en/overview">Offline manual · English</a><br>
       <a href="https://github.com/MrMybal/CyAnnota">Source repository</a><br>
       <a href="https://github.com/MrMybal/CyAnnota/issues">Report an issue</a><br><br>
       <sub>README</sub><br>
@@ -12,17 +13,17 @@
     </td>
     <td width="300" align="right" valign="top">
       <p><sub>Application license</sub><br><a href="LICENSE"><strong>AGPL-3.0-only</strong></a></p>
-      <p><sub>Version</sub><br><a href="VERSION.md"><strong>CyAnnota 0.4.4</strong></a><br><strong>BETA</strong></p>
-      <p><a href="https://github.com/MrMybal/CyAnnota/releases/download/v0.4.4/CyAnnota-0.4.4-setup.exe"><strong>Download for Windows</strong></a><br><sub>Windows x64 · installer</sub><br><a href="https://github.com/MrMybal/CyAnnota/releases/download/v0.4.4/CyAnnota-0.4.4-portable.exe">Portable version</a></p>
+      <p><sub>Version</sub><br><a href="VERSION.md"><strong>CyAnnota 0.4.6</strong></a><br><strong>BETA</strong></p>
+      <p><a href="https://github.com/MrMybal/CyAnnota/releases/download/v0.4.6/CyAnnota-0.4.6-win-x64-setup.exe"><strong>Download for Windows</strong></a><br><sub>Windows x64 · installer</sub><br><a href="https://github.com/MrMybal/CyAnnota/releases/download/v0.4.6/CyAnnota-0.4.6-win-x64-portable.zip">Portable version</a></p>
     </td>
   </tr>
 </table>
 
 <h1 align="center">CyAnnota</h1>
 
-Annotate images, videos, GIFs and 3D models to explain what should change. CyAnnota helps individuals and teams prepare visual feedback, review captures and share editable projects with people or AI tools. Use it in a browser without installation or as a Windows application.
+Annotate images, videos, GIFs and 3D models to explain what should change. CyAnnota helps individuals and teams prepare visual feedback, review captures and share editable projects with people or AI tools. Use it in a browser without installation or as a Windows/Linux application.
 
-> **BETA · 0.4.4**
+> **BETA · 0.4.6**
 >
 > CyAnnota is being validated before a stable release. Features may change and bugs may occur. Read the [version notes and known limitations](VERSION.md), including the differences between the published Windows build and the online edition.
 
@@ -42,6 +43,16 @@ For video and GIF feedback, place annotations on the timeline, move them or drag
 For 3D feedback, paint approximate areas on the mesh or attach a request to a camera view. A paint session can contain several strokes from different viewpoints before you validate it. Marks express requests to modify, remove, recolor or separate a region; they do not perform those mesh edits. Saved cameras are expressed relative to the model or reference mesh.
 
 **Save** creates a reopenable `.cyannota` project with source media. **Export** prepares a package for the recipient: Human exports keep the media and annotation text without prompt files; AI exports add structured prompts in the selected language. ZIP export remains available. In the online edition, save downloaded projects to keep a portable copy of your work.
+
+Version 0.4.6 provides Windows/Linux installers and autonomous portable ZIPs. Updates use CyInstaller with the configured GitHub repository, HTTPS and SHA-256, without a publisher signing key. Each portable copy keeps its data in UserData. On Linux, the launcher retains sandboxing and uses the local browser when Electron is blocked. [Installation and updates](Documentation/Documentation.html#/en/installation).
+
+## Documentation
+
+Open the [English manual](Documentation/Documentation.html#/en/overview) or [French manual](Documentation/Documentation.html#/fr/overview) from a local checkout or distribution. Keep `Documentation.html` beside its complete `DocData/` folder; the reader needs no server. Version 0.4.6 includes **Help / F1** in the image, video and 3D editors.
+
+Start with the [first-package tutorial](Documentation/Documentation.html#/en/quickstart), then follow [images](Documentation/Documentation.html#/en/images), [video/GIF](Documentation/Documentation.html#/en/videos), [3D](Documentation/Documentation.html#/en/models), [save/export](Documentation/Documentation.html#/en/sharing) or [troubleshooting](Documentation/Documentation.html#/en/troubleshooting). The manual distinguishes workspace messages, media messages and individual corrections, and explains Human versus AI exports. It describes version 0.4.6.
+
+The existing [integration contract](integrations/README.md), [Windows installer guide](docs/CYINSTALLER.md) and [Linux build guide](docs/LINUX.md) remain technical references. Documentation tooling and assistant guidance live separately in [.CyDocBuild/](.CyDocBuild/README.md) and [DocAI.md](Documentation/DocAI.md).
 
 <a id="fonctions-principales"></a>
 <a id="main-features"></a>
@@ -72,16 +83,20 @@ No installation is required. Exports use browser downloads. Video processing and
 
 ### Use the Windows application
 
-1. Download the [0.4.4 installer](https://github.com/MrMybal/CyAnnota/releases/download/v0.4.4/CyAnnota-0.4.4-setup.exe) or the [0.4.4 portable executable](https://github.com/MrMybal/CyAnnota/releases/download/v0.4.4/CyAnnota-0.4.4-portable.exe).
-2. Run the installer and launch CyAnnota, or run the portable executable directly.
+1. Download the [0.4.6 installer](https://github.com/MrMybal/CyAnnota/releases/download/v0.4.6/CyAnnota-0.4.6-win-x64-setup.exe) or the [0.4.6 portable ZIP](https://github.com/MrMybal/CyAnnota/releases/download/v0.4.6/CyAnnota-0.4.6-win-x64-portable.zip).
+2. Run the installer and launch CyAnnota, or extract the portable ZIP and run CyAnnota.exe.
 3. Open your media or an existing `.cyannota` project. The installer registers the project file association.
 
-Published desktop builds target **Windows x64**. Node.js is needed to build from source, not to use these executables. [Release assets and SHA-256 checksums](https://github.com/MrMybal/CyAnnota/releases/tag/v0.4.4) accompany the downloads.
+Desktop packages target **Windows x64 and Linux x64**. Node.js is needed to build from source, not to use these executables. [Release assets and SHA-256 checksums](https://github.com/MrMybal/CyAnnota/releases/tag/v0.4.6) accompany the downloads.
 
 <a id="développement"></a>
 <a id="development"></a>
 
 ## Source, build and required libraries
+
+[Release 0.4.6 packages](https://github.com/MrMybal/CyAnnota/releases/tag/v0.4.6) include the CyInstaller engine, bilingual offline manual and update metadata. See [CHANGELOG.md](CHANGELOG.md).
+
+[Linux x64: per-user .run installer](https://github.com/MrMybal/CyAnnota/releases/download/v0.4.6/CyAnnota-0.4.6-linux-x64-setup.run), [Debian package](https://github.com/MrMybal/CyAnnota/releases/download/v0.4.6/CyAnnota-0.4.6-linux-x64.deb) or [portable ZIP](https://github.com/MrMybal/CyAnnota/releases/download/v0.4.6/CyAnnota-0.4.6-linux-x64-portable.zip). The per-user .run and portable need no sudo; APT requires system permissions to install the local .deb. No publisher APT repository is added.
 
 <details>
 <summary>Build or run CyAnnota from source</summary>
@@ -92,6 +107,8 @@ Use **Node.js 22.13 or later**, npm and the dependencies pinned in `package-lock
 git clone https://github.com/MrMybal/CyAnnota.git
 cd CyAnnota
 npm ci
+npm ci --prefix .CyDocBuild
+npm run docs:build
 npm run dev
 ```
 
@@ -115,7 +132,7 @@ For Electron development and Windows packaging:
 
 ```sh
 npm run desktop:dev
-npm run desktop:build
+npm run cyinstaller:pack
 ```
 
 Windows artifacts are written to `release/`. React provides the interface, Three.js the model viewer, JSZip project packaging and FFmpeg WebAssembly local video conversion. Vite/Vinext, Tailwind CSS, TypeScript and the Cloudflare development adapter support the builds. Dependencies and their scope are indexed below.
@@ -136,6 +153,8 @@ The standalone [integration SDK](public/cyannota-integration.js) and [AI authori
 
 | Library · source | License · terms | Use / scope |
 | --- | --- | --- |
+| [CyDoc 0.2.0](https://github.com/MrMybal/CyDoc/commit/9837f81) | [MIT](Documentation/DocData/notices/CyDoc-MIT.txt) | Offline bilingual help reader; separate build toolchain. |
+| [Node.js 24.22.3 LTS](https://nodejs.org/en) | [MIT and bundled notices](https://github.com/nodejs/node/blob/v24.22.3/LICENSE) | Bundled local browser host on Linux; independent of the browser edition and build-time Node requirement. |
 | [React / React DOM](https://github.com/facebook/react) | [MIT](https://github.com/facebook/react/blob/main/LICENSE) | Interface runtime in the browser and Electron. |
 | [Three.js](https://github.com/mrdoob/three.js) | [MIT](https://github.com/mrdoob/three.js/blob/dev/LICENSE) | 3D rendering, model import and GLB export. |
 | [JSZip](https://github.com/Stuk/jszip) | [MIT or GPL-3.0-or-later](https://github.com/Stuk/jszip/blob/main/LICENSE.markdown); used under MIT | Project and ZIP archive reading/writing. |
@@ -157,7 +176,9 @@ This table indexes the main direct dependencies, not all transitive components. 
 
 ## References and links
 
+- [English offline manual](Documentation/Documentation.html#/en/overview) · [French offline manual](Documentation/Documentation.html#/fr/overview).
+
 - [Online application](https://mrmybal.github.io/CyAnnota/) · [Online edition's corresponding source](https://mrmybal.github.io/CyAnnota/source.zip).
-- [Version notes](VERSION.md) · [Windows release](https://github.com/MrMybal/CyAnnota/releases/tag/v0.4.4) · [Issue tracker](https://github.com/MrMybal/CyAnnota/issues).
+- [Version notes](VERSION.md) · [Windows release](https://github.com/MrMybal/CyAnnota/releases/tag/v0.4.6) · [Issue tracker](https://github.com/MrMybal/CyAnnota/issues).
 - [Source repository](https://github.com/MrMybal/CyAnnota) · [Integration guide](integrations/README.md).
 - [Structured authoring guide](integrations/AI_AUTHORING.md) · [JSON schema](integrations/cyannota-ai.schema.json) · [TypeScript integration contract](integrations/cyannota-integration.d.ts).

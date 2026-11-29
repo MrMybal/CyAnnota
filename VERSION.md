@@ -1,29 +1,26 @@
-# CyAnnota 0.4.4 — Beta
+# CyAnnota 0.4.6 — Beta
 
-[English](VERSION.md) · [Français](VERSION.fr.md) · [README](README.md) · [Windows release](https://github.com/MrMybal/CyAnnota/releases/tag/v0.4.4)
+[English](VERSION.md) · [Français](VERSION.fr.md) · [README](README.md) · [Release 0.4.6](https://github.com/MrMybal/CyAnnota/releases/tag/v0.4.6)
 
-CyAnnota remains in **beta**, undergoing validation before a stable release. Both the published Windows application and the online edition display version **0.4.4**, but the online edition is built from the repository and can include changes made after the Windows release.
+CyAnnota remains in **beta**. This version brings Windows/Linux installation, autonomous portable ZIPs, workspace recovery and the bilingual offline manual together.
 
 ## Published Windows build
 
-The [0.4.4 release](https://github.com/MrMybal/CyAnnota/releases/tag/v0.4.4) provides a Windows x64 installer, a portable executable and `SHA256SUMS.txt`.
+- Windows x64: a true CyInstaller .exe installer and a portable ZIP.
+- Linux x64: a per-user .run installer, .deb package and portable ZIP.
+- Updates, startup confirmation and rollback use each copy’s local engine.
+- GitHub mode uses the configured repository, HTTPS and SHA-256; no publisher cryptographic signature is claimed.
+- Linux keeps sandboxing and opens the editor in the installed browser when Electron is blocked.
+- Help/F1 in image, video and 3D editors; complete English and French editions.
 
-- Added local model import and conversion to GLB, with approximate mesh paint annotations and saved camera references.
-- Added multi-stroke, multi-view paint sessions with validation, cancellation and erasing.
-- Improved 3D navigation, Textured/Solid/Wireframe display, annotation visibility, transparency and default colors per action.
-- Expanded embedded integrations with Send/Close actions, archive/direct results, thumbnails and package-reading helpers.
-- Added structured AI authoring helpers and imports alongside existing media in CyAI workspace sessions.
-- Added direct ZIP clipboard export alongside normal file saving.
+From an older NSIS installation, save a .cyannota project and run the new setup in a separate empty directory. The new portable is a ZIP to extract, with its data in UserData.
 
 ## Online edition and current source
 
-The [online application](https://mrmybal.github.io/CyAnnota/) is hosted on GitHub Pages. The separate static build preserves the local Web and Windows build targets. Matching source code is available as [source.zip](https://mrmybal.github.io/CyAnnota/source.zip).
-
-The [Web deployment change](https://github.com/MrMybal/CyAnnota/commit/7b323ae9eb45a45df3b03f07b76db96e0c7cd057) also fixes the default destination preparation for Save and ordinary exports and adjusts asset paths for hosting under `/CyAnnota/`. These changes were made after the Windows 0.4.4 binaries were published; they are not a rebuilt Windows release.
+The [online edition](https://mrmybal.github.io/CyAnnota/) and its [matching source](https://mrmybal.github.io/CyAnnota/source.zip) remain available. Check the version displayed in the app: the site can be deployed separately from desktop packages.
 
 ## Known limitations
 
-- Published native packages are Windows x64. No macOS or Linux application packages accompany release 0.4.4.
 - Browser clipboard operations depend on the browser's supported formats and permissions. Downloading the project or ZIP is the fallback when archive copying is unavailable.
 - Video decoding depends on the file's codecs and browser support. Local conversion can take time and use substantial memory; no fixed performance or file-size guarantee is provided.
 - `.blend` files are not converted inside CyAnnota. Export them as GLB from Blender first.

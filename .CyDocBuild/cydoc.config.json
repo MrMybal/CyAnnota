@@ -1,0 +1,23 @@
+{
+  "name": "CyAnnota",
+  "version": "0.4.6",
+  "defaultLocale": "en",
+  "locales": [
+    {
+      "code": "en",
+      "label": "English"
+    },
+    {
+      "code": "fr",
+      "label": "Français"
+    }
+  ],
+  "homePage": "overview",
+  "content": "manual",
+  "assets": "assets",
+  "out": "../Documentation",
+  "logo": "assets/cyannota-logo.png",
+  "modules": [
+    "image"
+  ]
+}

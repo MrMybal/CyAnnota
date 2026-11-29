@@ -73,3 +73,21 @@ next-env.d.ts
 /recordings/
 /private-media/
 /screenshots-local/
+
+# CyInstaller local staging and signing material
+/.cyinstaller-work/
+/cyinstaller-out/
+publisher.key
+publisher.pub
+__pycache__/
+*.py[cod]
+
+# CyDoc authoring dependencies and transient exports
+/.CyDocBuild/node_modules/
+/.CyDocBuild/.output/
+/.CyDocBuild/.previous-output/
+/.CyDocBuild/internal/
+/public/Documentation/
+
+# Verified build-time Linux Node runtime
+/.runtime-cache/

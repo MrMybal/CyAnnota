@@ -13,6 +13,27 @@ ipcRenderer.on('cyannota:open-files', (_event, items) => {
 });
 
 contextBridge.exposeInMainWorld('cyAnnotaDesktop', {
+  getUpdaterState: () => ipcRenderer.invoke('cyannota:updater-state'),
+  checkForUpdates: () => ipcRenderer.invoke('cyannota:updater-check'),
+  openUpdater: ({ locale } = {}) => ipcRenderer.invoke('cyannota:updater-open', { locale }),
+  rendererReady: () => ipcRenderer.invoke('cyannota:renderer-ready'),
+  onUpdaterState: (callback) => {
+    const listener = (_event, state) => callback(state);
+    ipcRenderer.on('cyannota:updater-state', listener);
+    return () => ipcRenderer.removeListener('cyannota:updater-state', listener);
+  },
+  onPrepareClose: (callback) => {
+    const listener = async (_event, { token }) => {
+      try {
+        await callback();
+        ipcRenderer.send('cyannota:close-prepared', { token, success: true });
+      } catch (error) {
+        ipcRenderer.send('cyannota:close-prepared', { token, success: false, error: String(error?.message || error) });
+      }
+    };
+    ipcRenderer.on('cyannota:prepare-close', listener);
+    return () => ipcRenderer.removeListener('cyannota:prepare-close', listener);
+  },
   chooseSaveFile: ({ name }) =>
     ipcRenderer.invoke('cyannota:choose-save-file', { name }),
   prepareClipboardFile: ({ name }) =>

@@ -1,18 +1,18 @@
 {
   "name": "cyannota",
-  "version": "0.4.4",
+  "version": "0.4.6",
   "license": "AGPL-3.0-only",
   "private": true,
   "engines": {
     "node": ">=22.13.0"
   },
   "scripts": {
-    "predev": "node scripts/sync-ffmpeg.mjs",
+    "predev": "node scripts/sync-ffmpeg.mjs && npm run docs:build",
     "dev": "vinext dev",
-    "prebuild": "node scripts/sync-ffmpeg.mjs",
+    "prebuild": "node scripts/sync-ffmpeg.mjs && npm run docs:build",
     "build": "vinext build",
     "start": "vinext start",
-    "prepages:build": "node scripts/sync-ffmpeg.mjs",
+    "prepages:build": "node scripts/sync-ffmpeg.mjs && npm run docs:build",
     "pages:build": "vite build --config web/vite.config.ts",
     "pages:preview": "vite preview --config web/vite.config.ts --host 127.0.0.1 --port 4175",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
@@ -20,7 +20,18 @@
     "desktop:dev": "node desktop/scripts/dev.mjs",
     "desktop:renderer:build": "vite build --config desktop/vite.config.ts",
     "desktop:pack": "npm run desktop:renderer:build && electron-builder --projectDir desktop --config ../electron-builder.yml --dir",
-    "desktop:build": "npm run desktop:renderer:build && electron-builder --projectDir desktop --config ../electron-builder.yml --win portable nsis"
+    "cyinstaller:pack": "npm run desktop:renderer:build && electron-builder --projectDir desktop --config ../electron-builder.yml --win --dir",
+    "cyinstaller:pack:linux": "node scripts/sync-linux-node.mjs && node scripts/sync-ffmpeg.mjs && npm run desktop:renderer:build && electron-builder --projectDir desktop --config ../electron-builder.linux.yml --linux --x64 --dir",
+    "cyinstaller:release:linux": "npm run cyinstaller:pack:linux && node scripts/cyinstaller-release.mjs",
+    "cyinstaller:release": "npm run cyinstaller:pack && node scripts/cyinstaller-release.mjs",
+    "test:updater": "node --test desktop/tests/cyinstaller.test.cjs desktop/tests/portable-layout.test.cjs",
+    "desktop:build": "npm run desktop:renderer:build && electron-builder --projectDir desktop --config ../electron-builder.yml --win portable nsis",
+    "docs:build": "node .CyDocBuild/run.mjs",
+    "docs:check": "node .CyDocBuild/run.mjs check",
+    "predesktop:renderer:build": "npm run docs:build",
+    "predesktop:renderer:dev": "npm run docs:build",
+    "test:docs-links": "node --test desktop/tests/documentation.test.cjs",
+    "test:linux-host": "node --test desktop/tests/browser-host.test.cjs"
   },
   "dependencies": {
     "@ffmpeg/core": "^0.12.10",

@@ -51,9 +51,18 @@ function readCachedRelease() {
 
 export default function VersionStatus({ locale }: { locale: AppLocale }) {
   const [latestRelease, setLatestRelease] = useState<LatestRelease | null>(null);
+  const [desktopState, setDesktopState] = useState<CyAnnotaUpdaterState | null>(null);
 
   useEffect(() => {
     let cancelled = false;
+    const desktop = window.cyAnnotaDesktop;
+    if (desktop?.getUpdaterState) {
+      const unsubscribe = desktop.onUpdaterState((state) => { if (!cancelled) setDesktopState(state); });
+      desktop.getUpdaterState().then((state) => { if (!cancelled) setDesktopState(state); }).catch(() => {
+        if (!cancelled) setDesktopState({ mode: 'repair-required', status: 'error', busy: false, error: 'CyInstaller bridge unavailable.' });
+      });
+      return () => { cancelled = true; unsubscribe(); };
+    }
 
     async function checkLatestRelease() {
       const cached = readCachedRelease();
@@ -82,6 +91,37 @@ export default function VersionStatus({ locale }: { locale: AppLocale }) {
       cancelled = true;
     };
   }, []);
+
+  if (desktopState) {
+    const t = (english: string, french: string) => translate(locale, english, french);
+    const available = ['update_available', 'update_ready'].includes(desktopState.status);
+    const managed = desktopState.mode === 'managed';
+    const label = desktopState.busy ? t('Checking…', 'Recherche…')
+      : desktopState.status === 'error' ? t('Update error', 'Erreur de mise à jour')
+      : desktopState.mode === 'development' ? t('Development', 'Développement')
+      : !managed ? t('CyInstaller migration required', 'Migration CyInstaller requise')
+      : desktopState.status === 'up_to_date' ? t('Up to date', 'À jour') : t('Check updates', 'Rechercher une mise à jour');
+    return (
+      <span className="brand-version-row" aria-live="polite">
+        <span className="brand-version">v{APP_VERSION}</span>
+        {window.cyAnnotaDesktop?.browserHost && <>
+          <span className="brand-version" title={t('Local app in your browser; no administrator rights required', 'Application locale dans le navigateur ; aucun droit administrateur requis')}>{t('Local browser', 'Navigateur local')}</span>
+          <button className="update-control" onClick={() => { void window.cyAnnotaDesktop?.requestClose?.().catch(() => {}); }}>{t('Close app', 'Fermer l’application')}</button>
+        </>}
+        <button className="update-control" disabled={desktopState.busy || desktopState.mode === 'development'}
+          title={desktopState.error || (desktopState.result?.offline ? t('Offline result from the engine cache', 'Résultat hors ligne du cache du moteur') : t('Check through CyInstaller', 'Rechercher avec CyInstaller'))}
+          onClick={() => {
+            const operation = managed ? window.cyAnnotaDesktop?.checkForUpdates()
+              : window.cyAnnotaDesktop?.openUpdater({ locale });
+            void operation?.catch(() => {});
+          }}>{label}</button>
+        {managed && <button className={'update-control ' + (available ? 'update-warning' : '')}
+          disabled={desktopState.busy} onClick={() => { void window.cyAnnotaDesktop?.openUpdater({ locale }).catch(() => {}); }}>
+          {available ? t('Update ', 'Mettre à jour ') + (desktopState.latestVersion || '') : 'CyInstaller…'}
+        </button>}
+      </span>
+    );
+  }
 
   const updateAvailable = latestRelease && isNewerVersion(latestRelease.tag, APP_VERSION);
   const releaseUrl = updateAvailable

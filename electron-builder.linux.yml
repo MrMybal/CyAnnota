@@ -1,0 +1,34 @@
+extends: ../electron-builder.yml
+electronDist: null
+afterPack: desktop/scripts/linux-after-pack.cjs
+asarUnpack:
+  - dist/renderer/**/*
+
+linux:
+  executableName: cyannota
+  category: Graphics
+  icon: ../public/cyannota-logo.png
+  target:
+    - target: dir
+      arch:
+        - x64
+
+extraResources:
+  - from: browser-host.cjs
+    to: browser-host/browser-host.cjs
+  - from: browser-bridge.js
+    to: browser-host/browser-bridge.js
+  - from: linux-launch.cjs
+    to: browser-host/linux-launch.cjs
+  - from: ../Documentation
+    to: Documentation
+  - from: ../public/cyannota-logo.png
+    to: cyannota-logo.png
+  - from: ../.cyinstaller/cyinstaller.linux.json
+    to: legal/cyinstaller.linux.json
+  - from: ../LICENSE
+    to: legal/LICENSE-CyAnnota.txt
+  - from: ../THIRD_PARTY_NOTICES.md
+    to: legal/THIRD_PARTY_NOTICES.md
+  - from: ../licenses
+    to: legal/licenses

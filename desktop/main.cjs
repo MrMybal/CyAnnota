@@ -4,10 +4,19 @@ const { constants: fsConstants } = require('node:fs');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { fileURLToPath, pathToFileURL } = require('node:url');
+const { CyInstaller } = require('./cyinstaller.cjs');
+const { readPortableLayout, configurePortableStorage, encodeSaveDirectory, decodeSaveDirectory } = require('./portable-layout.cjs');
+const { createDocumentationHelp } = require('./documentation.cjs');
+
+if (process.platform === 'linux') {
+  app.commandLine.appendSwitch('disable-setuid-sandbox');
+  app.enableSandbox();
+}
 
 const DESKTOP_SCHEME = 'cyannota';
 const DESKTOP_ORIGIN = 'cyannota://app';
 const DEVELOPMENT_ORIGIN = 'http://127.0.0.1:5174';
+const openDocumentation = createDocumentationHelp({ app, BrowserWindow, shell, dialog }, DEVELOPMENT_ORIGIN, DESKTOP_ORIGIN);
 
 protocol.registerSchemesAsPrivileged([
   {
@@ -21,12 +30,42 @@ protocol.registerSchemesAsPrivileged([
   },
 ]);
 
+// Portable storage must be selected before the updater, sessions or single-instance lock.
+const installationRoot = path.dirname(process.execPath);
+let portableLayout = null;
+try {
+  portableLayout = readPortableLayout(installationRoot, { packaged: app.isPackaged });
+  if (portableLayout) configurePortableStorage(app, portableLayout);
+} catch (error) {
+  dialog.showErrorBox('CyAnnota — Portable',
+    'This portable copy is incomplete or has unsafe data paths. Restore a trusted portable archive and keep its UserData folder.\nCette copie portable est incomplète ou ses chemins sont invalides. Restaurez une archive portable de confiance en conservant UserData.\n\n' + error.message);
+  app.exit(1);
+}
+const updater = new CyInstaller({ installationRoot, packaged: app.isPackaged, portableLayout });
+// A system Linux install is shared, while each desktop user keeps their own
+// Electron/XDG profile. The registration paths belong to the installing user.
+if (!portableLayout && updater.installation && !(process.platform === 'linux' && updater.installation.scope === 'machine')) {
+  app.setPath('userData', updater.installation.paths.config);
+  app.setPath('sessionData', updater.installation.paths.data);
+}
 const hasSingleInstanceLock = app.requestSingleInstanceLock();
 if (!hasSingleInstanceLock) {
   app.quit();
 }
 
+// CyInstaller requests normal closure with SIGTERM on Linux. Route it through
+// BrowserWindow's checkpoint guard instead of terminating an unsaved workspace.
+if (process.platform === 'linux') process.on('SIGTERM', () => app.quit());
+
 let mainWindow = null;
+let rendererReady = false;
+let startupPromise = Promise.resolve();
+let closeRequest = null;
+const updatedFromIndex = process.argv.indexOf('--cy-updated-from');
+const updatedFrom = updatedFromIndex >= 0 ? process.argv[updatedFromIndex + 1] : undefined;
+updater.onChange((state) => {
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('cyannota:updater-state', state);
+});
 let lastSaveDirectory = null;
 let lastClipboardTempDirectory = null;
 const pendingSavePaths = new Map();
@@ -106,7 +145,7 @@ async function openItemsForPaths(filePaths) {
 }
 
 async function sendOpenPaths(filePaths) {
-  if (!mainWindow || mainWindow.isDestroyed() || mainWindow.webContents.isLoading()) {
+  if (!mainWindow || mainWindow.isDestroyed() || mainWindow.webContents.isLoading() || !rendererReady) {
     pendingOpenPaths.push(...filePaths);
     return;
   }
@@ -155,7 +194,7 @@ function preferencesFilePath() {
 async function loadDesktopPreferences() {
   try {
     const preferences = JSON.parse(await fs.readFile(preferencesFilePath(), 'utf8'));
-    const directory = preferences?.lastSaveDirectory;
+    const directory = decodeSaveDirectory(portableLayout, preferences);
     if (typeof directory !== 'string' || !path.isAbsolute(directory)) return;
     const stats = await fs.stat(directory);
     if (stats.isDirectory()) lastSaveDirectory = directory;
@@ -170,7 +209,7 @@ async function rememberSaveDirectory(filePath) {
   await fs.mkdir(app.getPath('userData'), { recursive: true });
   await fs.writeFile(
     preferencesFilePath(),
-    JSON.stringify({ lastSaveDirectory: directory }, null, 2),
+    JSON.stringify(encodeSaveDirectory(portableLayout, directory), null, 2),
     'utf8',
   );
 }
@@ -311,6 +350,47 @@ function saveErrorDetail(error, filePath) {
 }
 
 function registerDesktopIpc() {
+  ipcMain.handle('cyannota:updater-state', (event) => {
+    assertTrustedSender(event);
+    return updater.getState();
+  });
+  ipcMain.handle('cyannota:updater-check', async (event) => {
+    assertTrustedSender(event);
+    try { return await updater.check({ auto: false }); }
+    catch (error) {
+      await dialog.showMessageBox(mainWindow, { type: 'error', title: 'CyAnnota — CyInstaller',
+        message: 'Update check failed / Échec de la recherche de mise à jour', detail: error.message, buttons: ['OK'] });
+      return updater.getState();
+    }
+  });
+  ipcMain.handle('cyannota:updater-open', async (event, payload) => {
+    assertTrustedSender(event);
+    try { return await updater.openWindow({ locale: payload?.locale }); }
+    catch (error) {
+      await dialog.showMessageBox(mainWindow, { type: 'warning', title: 'CyAnnota — CyInstaller',
+        message: 'CyInstaller is unavailable / CyInstaller indisponible', detail: error.message +
+          '\n\nFor an installed copy, use its official setup to repair it. For a portable copy, restore a trusted portable archive in a separate folder and explicitly transfer its UserData. Keep projects and existing data.\nPour une copie installée, utilisez son installateur officiel pour la réparation. Pour une copie portable, restaurez une archive portable de confiance dans un dossier distinct et transférez explicitement UserData. Conservez vos projets et données.', buttons: ['OK'] });
+      return { opened: false };
+    }
+  });
+  ipcMain.handle('cyannota:renderer-ready', async (event) => {
+    assertTrustedSender(event);
+    rendererReady = true;
+    try {
+      await startupPromise;
+      await updater.confirm();
+      if (updater.installation) void updater.check({ auto: true }).catch(() => {});
+    } catch { /* Keep the engine error visible; a failed confirmation is not success. */ }
+    await flushPendingOpenPaths();
+    return { updatedFrom, updater: updater.getState() };
+  });
+  ipcMain.on('cyannota:close-prepared', (event, payload) => {
+    assertTrustedSender(event);
+    if (!closeRequest || closeRequest.senderId !== event.sender.id || payload?.token !== closeRequest.token) return;
+    const request = closeRequest;
+    closeRequest = null; clearTimeout(request.timeout);
+    request.finish(payload.success === true, payload.error);
+  });
   ipcMain.handle('cyannota:read-clipboard-files', async (event) => {
     assertTrustedSender(event);
     return readClipboardOpenItems();
@@ -542,6 +622,8 @@ function registerDesktopIpc() {
   });
 }
 function createMainWindow() {
+  rendererReady = false;
+  let allowClose = false;
   const window = new BrowserWindow({
     width: 1600,
     height: 1000,
@@ -574,12 +656,14 @@ function createMainWindow() {
     });
   });
   window.webContents.setWindowOpenHandler(({ url }) => {
+    if (openDocumentation(url)) return { action: 'deny' };
     if (url.startsWith('https://')) {
       shell.openExternal(url).catch(() => undefined);
     }
     return { action: 'deny' };
   });
   window.webContents.on('will-navigate', (event, url) => {
+    if (openDocumentation(url)) { event.preventDefault(); return; }
     if (isTrustedAppUrl(url)) return;
     event.preventDefault();
     if (url.startsWith('https://')) {
@@ -588,6 +672,24 @@ function createMainWindow() {
   });
 
   window.loadURL(targetUrl);
+  window.on('close', (event) => {
+    if (allowClose) return;
+    event.preventDefault();
+    if (closeRequest) return;
+    const token = randomUUID();
+    const finish = async (success, error) => {
+      if (success) { allowClose = true; window.close(); return; }
+      await dialog.showMessageBox(window, { type: 'error', title: 'CyAnnota',
+        message: 'Workspace not saved — application kept open / Espace de travail non sauvegardé — application conservée ouverte',
+        detail: String(error || 'The editor did not confirm that its workspace was saved. / L’éditeur n’a pas confirmé la sauvegarde.'), buttons: ['OK'] });
+    };
+    const timeout = setTimeout(() => {
+      closeRequest = null;
+      void finish(false, 'Saving the workspace timed out. Finish the operation or save your project and try again. / La sauvegarde a expiré. Terminez l’opération ou enregistrez votre projet puis réessayez.');
+    }, 30000);
+    closeRequest = { token, senderId: window.webContents.id, finish, timeout };
+    window.webContents.send('cyannota:prepare-close', { token });
+  });
   window.on('closed', () => {
     if (mainWindow === window) mainWindow = null;
   });
@@ -596,14 +698,26 @@ function createMainWindow() {
 }
 
 app.whenReady().then(async () => {
+  if (!hasSingleInstanceLock) return;
   app.setAppUserModelId('com.cyberalien.cyannota');
-  if (app.isPackaged) app.setAsDefaultProtocolClient(DESKTOP_SCHEME);
+  if (app.isPackaged && updater.getState().mode === 'unmanaged') app.setAsDefaultProtocolClient(DESKTOP_SCHEME);
   await loadDesktopPreferences();
 
   if (app.isPackaged) {
     registerDesktopProtocol();
   }
   registerDesktopIpc();
+  startupPromise = updater.startup();
+  try {
+    const startup = await startupPromise;
+    if (startup.code === 103) {
+      await updater.openWindow({ rollback: true });
+      app.quit();
+      return;
+    }
+  } catch (error) {
+    updater.setState({ status: 'error', error: error.message });
+  }
 
   session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback, details) => {
     const requestingUrl = details.requestingUrl || details.securityOrigin || '';
@@ -612,6 +726,10 @@ app.whenReady().then(async () => {
 
   mainWindow = createMainWindow();
   await queueLaunchArguments(process.argv.slice(1));
+  const updateTimer = setInterval(() => {
+    if (rendererReady && updater.installation && !updater.uiProcess) void updater.check({ auto: true }).catch(() => {});
+  }, 60 * 60 * 1000);
+  updateTimer.unref();
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {

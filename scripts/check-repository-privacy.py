@@ -15,6 +15,12 @@ REVIEWED_PUBLIC_MEDIA = {
     'docs/screenshots/01-home.png':'794f2e6ba92f5879b229f1c5d79fb6f4fcc05e4275c91bf3e6c71e6148fd59e3',
     'public/cyannota-logo.png':'cd8bdf9811ad84aa9d3ff1e24e7c1b74cc0c1fdd9a4f3dd2f24f878a59ea2610',
     'public/favicon.svg':'e6d2e59b7b5bbb0342e0fb496dfc262decbfe4426bbb7b047aec8d467d1dc6f7',
+    '.CyDocBuild/assets/workspace.png':'794f2e6ba92f5879b229f1c5d79fb6f4fcc05e4275c91bf3e6c71e6148fd59e3',
+    '.CyDocBuild/assets/cyannota-logo.png':'cd8bdf9811ad84aa9d3ff1e24e7c1b74cc0c1fdd9a4f3dd2f24f878a59ea2610',
+    '.CyDocBuild/assets/favicon.svg':'e6d2e59b7b5bbb0342e0fb496dfc262decbfe4426bbb7b047aec8d467d1dc6f7',
+    'Documentation/DocData/assets/workspace.png':'794f2e6ba92f5879b229f1c5d79fb6f4fcc05e4275c91bf3e6c71e6148fd59e3',
+    'Documentation/DocData/assets/cyannota-logo.png':'cd8bdf9811ad84aa9d3ff1e24e7c1b74cc0c1fdd9a4f3dd2f24f878a59ea2610',
+    'Documentation/DocData/assets/favicon.svg':'e6d2e59b7b5bbb0342e0fb496dfc262decbfe4426bbb7b047aec8d467d1dc6f7',
 }
 
 def git(*args):
